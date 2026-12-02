@@ -4,7 +4,7 @@
 
 [build.environment]
   NODE_VERSION = "20"
-  SECRETS_SCAN_OMIT_KEYS = "CONTACT_TO"
+  SECRETS_SCAN_OMIT_KEYS = "CONTACT_TO,SMTP_USER,EMAIL_FROM"
 
 [functions]
   node_bundler = "esbuild"
