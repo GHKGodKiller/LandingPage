@@ -45,6 +45,9 @@ function obtenerTransporte() {
     host: SMTP_HOST,
     port,
     secure: port === 465,
+    connectionTimeout: 3500,
+    greetingTimeout: 3500,
+    socketTimeout: 4000,
     auth: { user: SMTP_USER, pass: SMTP_PASS }
   });
   return transporter;
@@ -195,12 +198,15 @@ router.post('/subscribe', async (req, res) => {
         'Si llegamos a 5,000 registros, todas las personas registradas desbloquean un accesorio exclusivo para animales dentro del juego.'
       ].join('\n');
       try {
-        await enviarCorreo({
-          to: email,
-          subject: 'Bienvenido a Los Murmullos del Bosque',
-          text: bienvenida,
-          html: plantillaHtml({ titulo: 'Los Murmullos del Bosque', mensaje: bienvenida })
-        });
+        await Promise.race([
+          enviarCorreo({
+            to: email,
+            subject: 'Bienvenido a Los Murmullos del Bosque',
+            text: bienvenida,
+            html: plantillaHtml({ titulo: 'Los Murmullos del Bosque', mensaje: bienvenida })
+          }),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('Tiempo de espera agotado al enviar correo.')), 4000))
+        ]);
       } catch (mailError) {
         console.error('No se pudo enviar el correo de bienvenida:', mailError.message);
       }

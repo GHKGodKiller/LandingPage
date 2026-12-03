@@ -1,0 +1,236 @@
+{
+  "info": {
+    "name": "Telemetría Netlify Blobs",
+    "description": "Colección de pruebas para el funnel de telemetría y almacenamiento en Netlify Blobs de Yolcatl.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://yolcatl.netlify.app",
+      "type": "string"
+    },
+    {
+      "key": "sessionId",
+      "value": "postman-test-session-001",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. TOFU - Registrar llegada (Flyer QR)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"step\": \"tofu_attraction\",\n  \"source\": \"flyer_qr\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"metadata\": {\n    \"device\": \"mobile\",\n    \"path\": \"/\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "2. MOFU - Registrar lectura de landing",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"step\": \"mofu_landing\",\n  \"source\": \"flyer_qr\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"metadata\": {\n    \"device\": \"mobile\",\n    \"path\": \"/\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "3. BOFU - Clic en descarga de demo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"step\": \"bofu_interaction\",\n  \"source\": \"flyer_qr\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"metadata\": {\n    \"target\": \"cta_demo_descarga\",\n    \"device\": \"mobile\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "4. BOFU - Clic en proyecto aliado (Cross-Promo)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"step\": \"bofu_cross_promo\",\n  \"source\": \"instagram\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"metadata\": {\n    \"target\": \"aliado_1\",\n    \"utm_source\": \"instagram\",\n    \"utm_medium\": \"social\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "5. Encuesta - Clic hacia Google Forms",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"step\": \"feedback_submission\",\n  \"source\": \"flyer_qr\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"metadata\": {\n    \"target\": \"feedback_forms\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "6. Juego Unity - Registrar game_launch",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"step\": \"game_launch\",\n  \"source\": \"unity_apk\",\n  \"sessionId\": \"{{sessionId}}\",\n  \"metadata\": {\n    \"platform\": \"Android\",\n    \"version\": \"1.0\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "7. Consultar resumen de métricas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "8. Filtrar métricas por paso y origen",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics?step=tofu_attraction&source=flyer_qr&limit=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"],
+          "query": [
+            {
+              "key": "step",
+              "value": "tofu_attraction"
+            },
+            {
+              "key": "source",
+              "value": "flyer_qr"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "9. Exportar métricas en CSV",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics/export?format=csv",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics", "export"],
+          "query": [
+            {
+              "key": "format",
+              "value": "csv"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "10. Registro anticipado - Consultar conteo",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stats"]
+        }
+      }
+    },
+    {
+      "name": "11. Registro anticipado - Suscribir correo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"prueba.yolcatl@example.com\",\n  \"src\": \"flyer_qr\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/subscribe",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "subscribe"]
+        }
+      }
+    }
+  ]
+}

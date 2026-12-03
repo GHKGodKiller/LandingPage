@@ -1,0 +1,169 @@
+{
+  "info": {
+    "name": "express_netlify_api",
+    "description": "Colección completa de endpoints Express en Netlify Functions (netlify/functions/api.js) para Yolcatl.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://yolcatl.netlify.app",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "CAMBIAR_POR_API_SECRET_KEY",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET /api/time - Hora del servidor",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/time",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "time"]
+        }
+      }
+    },
+    {
+      "name": "GET /api/stats - Conteo de registro anticipado",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "stats"]
+        }
+      }
+    },
+    {
+      "name": "POST /api/subscribe - Suscripción newsletter",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"jugador.prueba@example.com\",\n  \"src\": \"directo\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/subscribe",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "subscribe"]
+        }
+      }
+    },
+    {
+      "name": "POST /api/contact - Formulario de contacto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Evaluador de Prueba\",\n  \"email\": \"evaluador@example.com\",\n  \"message\": \"Mensaje de prueba desde Postman para validar el endpoint de contacto.\",\n  \"website\": \"\",\n  \"src\": \"directo\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/contact",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "contact"]
+        }
+      }
+    },
+    {
+      "name": "POST /api/send-email - Envío protegido con API Key",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "x-api-key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": \"destinatario@example.com\",\n  \"subject\": \"Prueba de correo desde API Yolcatl\",\n  \"message\": \"Este es un mensaje de prueba enviado desde el endpoint protegido.\",\n  \"senderName\": \"Equipo Yolcatl\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/send-email",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "send-email"]
+        }
+      }
+    },
+    {
+      "name": "POST /api/metrics - Registrar evento del funnel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"step\": \"tofu_attraction\",\n  \"source\": \"flyer_qr\",\n  \"sessionId\": \"postman-session-123\",\n  \"metadata\": {\n    \"device\": \"desktop\",\n    \"path\": \"/\"\n  }\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"]
+        }
+      }
+    },
+    {
+      "name": "GET /api/metrics - Consultar métricas",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics?limit=50",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics"],
+          "query": [
+            {
+              "key": "limit",
+              "value": "50"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET /api/metrics/export - Exportar CSV",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/metrics/export?format=csv",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "metrics", "export"],
+          "query": [
+            {
+              "key": "format",
+              "value": "csv"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
