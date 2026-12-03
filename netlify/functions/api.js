@@ -1,8 +1,9 @@
 import express from 'express';
-import serverless from 'serverless-http';
 import crypto from 'node:crypto';
+import { Readable } from 'node:stream';
+import { EventEmitter } from 'node:events';
 import nodemailer from 'nodemailer';
-import { connectLambda, getStore } from '@netlify/blobs';
+import { getStore } from '@netlify/blobs';
 
 const app = express();
 const router = express.Router();
@@ -400,10 +401,82 @@ app.use((err, req, res, next) => {
   return res.status(500).json({ status: 'error', message: 'Error interno del servidor.' });
 });
 
-const expressHandler = serverless(app);
+function runExpress(expressApp, webReq) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      const url = new URL(webReq.url);
+      const bodyBuf = (webReq.method !== 'GET' && webReq.method !== 'HEAD')
+        ? Buffer.from(await webReq.arrayBuffer())
+        : null;
 
-// serverless-http usa el modo de compatibilidad Lambda: Blobs necesita connectLambda(event).
-export const handler = async (event, context) => {
-  connectLambda(event);
-  return expressHandler(event, context);
-};
+      const nodeReq = new Readable({
+        read() {
+          if (bodyBuf && bodyBuf.length) this.push(bodyBuf);
+          this.push(null);
+        }
+      });
+      nodeReq.url = url.pathname + url.search;
+      nodeReq.originalUrl = nodeReq.url;
+      nodeReq.method = webReq.method;
+      nodeReq.headers = Object.fromEntries(webReq.headers.entries());
+      nodeReq.socket = { remoteAddress: nodeReq.headers['x-nf-client-connection-ip'] || '127.0.0.1' };
+      nodeReq.connection = nodeReq.socket;
+
+      const headersOut = new Headers();
+      const chunks = [];
+      let statusCode = 200;
+      let ended = false;
+
+      const nodeRes = new EventEmitter();
+      nodeRes.statusCode = 200;
+      nodeRes.headersSent = false;
+      nodeRes.locals = {};
+      nodeRes.setHeader = (k, v) => {
+        if (Array.isArray(v)) {
+          headersOut.delete(k);
+          v.forEach((val) => headersOut.append(k, String(val)));
+        } else {
+          headersOut.set(k, String(v));
+        }
+        return nodeRes;
+      };
+      nodeRes.getHeader = (k) => headersOut.get(k);
+      nodeRes.getHeaders = () => Object.fromEntries(headersOut.entries());
+      nodeRes.hasHeader = (k) => headersOut.has(k);
+      nodeRes.removeHeader = (k) => headersOut.delete(k);
+      nodeRes.writeHead = (code, reasonOrHeaders, maybeHeaders) => {
+        statusCode = code;
+        nodeRes.statusCode = code;
+        const hdrs = typeof reasonOrHeaders === 'object' ? reasonOrHeaders : maybeHeaders;
+        if (hdrs) {
+          for (const [k, v] of Object.entries(hdrs)) nodeRes.setHeader(k, v);
+        }
+        nodeRes.headersSent = true;
+        return nodeRes;
+      };
+      nodeRes.write = (chunk) => {
+        if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        return true;
+      };
+      nodeRes.end = (chunk) => {
+        if (ended) return nodeRes;
+        ended = true;
+        if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+        statusCode = nodeRes.statusCode || statusCode;
+        nodeRes.headersSent = true;
+        nodeRes.emit('finish');
+        resolve(new Response(Buffer.concat(chunks), { status: statusCode, headers: headersOut }));
+        return nodeRes;
+      };
+
+      expressApp(nodeReq, nodeRes, (err) => {
+        if (err) reject(err);
+      });
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+// Netlify Functions v2: @netlify/blobs detecta el entorno automáticamente sin connectLambda.
+export default async (req) => runExpress(app, req);
